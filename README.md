@@ -119,3 +119,5 @@ Tests never mutate real Pi settings, credentials, browser profiles, or installat
 Inventory fixtures cover numeric brace ranges inside repeated, negated, and nested
 exclusion extglobs, so filtered resources retain normal brace-expansion semantics.
 See [AGENTS.md](AGENTS.md) for implementation boundaries.
+
+Minimatch 11.0.10 fixes [shared-cache isolation](https://github.com/advisories/GHSA-3924-r96c-gp9w). Regression tests exercise cache mutation isolation. This source update does not change an independently installed Pi host.
