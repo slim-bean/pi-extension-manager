@@ -1,6 +1,6 @@
 {
   "name": "pi-extension-manager",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Discover, install, and manage your GitHub Pi extensions with /extensions.",
   "type": "module",
   "license": "MIT",
@@ -40,9 +40,9 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/semver": "^7.7.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "tsx": "^4.20.0",
     "typescript": "^7.0.2"
   }
