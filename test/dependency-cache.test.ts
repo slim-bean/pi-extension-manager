@@ -27,3 +27,15 @@ test("inherited legitimate options are snapshotted without cross-caller leakage"
   assert.equal(minimatch(file, pattern), false);
   assert.equal(minimatch(file, pattern, { nocase: true }), true);
 });
+
+test("normalized inherited options stay isolated when the JSON cache key is used", () => {
+  const pattern = "normalized-inherited-cache-é.txt";
+  const file = pattern.toUpperCase().normalize("NFD");
+  const prototype = { nocase: true };
+  const options = Object.assign(Object.create(prototype), { normalize: "NFC" });
+  assert.equal(minimatch(file, pattern, options), true);
+  prototype.nocase = false;
+  assert.equal(minimatch(file, pattern, options), false);
+  assert.equal(minimatch(file, pattern, { normalize: "NFC" }), false);
+  assert.equal(minimatch(file, pattern, { normalize: "NFC", nocase: true }), true);
+});
