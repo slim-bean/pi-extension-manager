@@ -89,6 +89,42 @@ test("numeric ranges inside repeated and negated extglobs filter actual resource
   }
 });
 
+test("globstar exclusions backtrack across repeated directories without leaking matches", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "pi-manager-globstar-"));
+  try {
+    const root = join(dir, "pi-globstar");
+    await mkdir(root);
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({ name: "pi-globstar", repository: "https://github.com/owner/pi-globstar" }),
+    );
+    const entries: string[] = [];
+    for (const path of ["a/b/a/b/a/b/target.ts", "a/b/a/b/other.ts"]) {
+      const entry = join(root, path);
+      await mkdir(join(entry, ".."), { recursive: true });
+      await writeFile(entry, "export {};\n");
+      entries.push(entry);
+    }
+    for (const pattern of ["**/a/**/b/**/a/**/target.ts", "**/a/**/b/**/missing.ts"]) {
+      const result = await inventory(
+        [],
+        [],
+        { user: { extensions: [...entries, `!${join(root, pattern)}`] }, project: {} },
+        dir,
+        join(dir, "agent"),
+      );
+      assert.equal(result.length, 2);
+      assert.deepEqual(
+        result.map((item) => item.filtered),
+        [pattern.endsWith("target.ts"), false],
+      );
+      assert.ok(result.every((item) => !item.missing));
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 // Exercise the actual inventory filter rather than minimatch in isolation:
 // hidden checkout directories must not disable the user's exclusion rules.
 test("resource exclusion globs retain dot-directory, brace, and extglob semantics", async () => {
