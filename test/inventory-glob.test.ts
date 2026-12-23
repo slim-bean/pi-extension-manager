@@ -125,6 +125,35 @@ test("globstar exclusions backtrack across repeated directories without leaking 
   }
 });
 
+test("brace alternatives cannot join unmatched brackets into a character class", async () => {
+  const root = await mkdtemp(join(tmpdir(), "pi-manager-bracket-alternatives-"));
+  try {
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({ name: "pi-brackets", repository: "https://github.com/owner/pi-brackets" }),
+    );
+    const entries = ["[a.ts", "xb].ts", "a.ts", "b.ts"].map((name) => join(root, name));
+    for (const entry of entries) await writeFile(entry, "export {};\n");
+    // Expansion yields *[a.ts OR *b].ts. The first unmatched '[' must
+    // remain literal, never consume the ']' from the second alternative.
+    const result = await inventory(
+      [],
+      [],
+      { user: { extensions: [...entries, `!${join(root, "{*[a,*b]}.ts")}`] }, project: {} },
+      root,
+      join(root, "agent"),
+    );
+    assert.equal(result.length, 4);
+    assert.deepEqual(
+      result.map((item) => item.filtered),
+      [true, true, false, false],
+    );
+    assert.ok(result.every((item) => !item.missing));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 // Exercise the actual inventory filter rather than minimatch in isolation:
 // hidden checkout directories must not disable the user's exclusion rules.
 test("resource exclusion globs retain dot-directory, brace, and extglob semantics", async () => {

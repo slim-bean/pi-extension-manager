@@ -124,7 +124,9 @@ Repeated-directory globstar fixtures check backtracking and nonmatching exclusio
 dependency-boundary tests check inherited options with normalized matcher cache keys.
 See [AGENTS.md](AGENTS.md) for implementation boundaries.
 
-Minimatch 11.0.12 retains the [shared-cache isolation fix](https://github.com/advisories/GHSA-3924-r96c-gp9w)
-and improves normalized option-cache isolation, finite matching limits, and globstar
-backtracking memory use. Regression tests exercise cache mutation isolation. This
-source update does not change an independently installed Pi host.
+Minimatch 11.0.18 retains the [shared-cache isolation fix](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+and improves option-cache isolation, finite matching limits, and globstar matching.
+Inventory regression fixtures verify that unmatched brackets in separate brace
+alternatives stay literal instead of accidentally forming a character class.
+Development tooling uses TypeScript 7.1.2 and Prettier 3.10.3. This source update
+does not change an independently installed Pi host.
