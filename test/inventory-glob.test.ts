@@ -196,3 +196,31 @@ test("resource exclusion globs retain dot-directory, brace, and extglob semantic
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("zero-padded brace steps do not pad resource names", async () => {
+  const root = await mkdtemp(join(tmpdir(), "pi-manager-padded-step-"));
+  try {
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({ name: "pi-step", repository: "https://github.com/owner/pi-step" }),
+    );
+    const names = ["1.ts", "3.ts", "9.ts", "01.ts", "03.ts", "09.ts"];
+    const entries = names.map((name) => join(root, name));
+    for (const entry of entries) await writeFile(entry, "export {};\n");
+    // Only endpoints define padding: a padded increment still means step 2.
+    const result = await inventory(
+      [],
+      [],
+      { user: { extensions: [...entries, `!${join(root, "{1..10..02}.ts")}`] }, project: {} },
+      root,
+      join(root, "agent"),
+    );
+    assert.deepEqual(
+      result.map((item) => item.filtered),
+      [true, true, true, false, false, false],
+    );
+    assert.ok(result.every((item) => !item.missing));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
