@@ -124,12 +124,22 @@ Repeated-directory globstar fixtures check backtracking and nonmatching exclusio
 dependency-boundary tests check inherited options with normalized matcher cache keys.
 See [AGENTS.md](AGENTS.md) for implementation boundaries.
 
-Minimatch 11.0.23 retains the [shared-cache isolation fix](https://github.com/advisories/GHSA-3924-r96c-gp9w)
-and improves option-cache isolation, finite matching limits, and globstar matching.
+Minimatch 11.0.28 retains the [shared-cache isolation fix](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+and the [compile-time denial-of-service fix](https://github.com/advisories/GHSA-p9q2-3w37-w9wr).
+It also corrects dot-class matching and optimized hidden-resource alternatives.
 Inventory regression fixtures verify that unmatched brackets in separate brace
 alternatives stay literal instead of accidentally forming a character class.
 Development tooling uses TypeScript 7.1.2 and Prettier 3.10.3. This source update
 does not change an independently installed Pi host.
+
+### 0.2.7 — 2027-01-01
+
+- Update minimatch from 11.0.27 to 11.0.28; resolved transitive artifacts are unchanged.
+- Add dependency-boundary regressions for literal current/parent directories and
+  optimized alternatives that explicitly select hidden resources. Both regressions
+  fail with 11.0.27 and pass with 11.0.28.
+- The resolved lockfile audit reports no known advisories. This does not audit or
+  change bundled dependencies in an independently installed Pi host.
 
 ### 0.2.5 — 2026-12-30
 

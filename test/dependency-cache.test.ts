@@ -39,3 +39,23 @@ test("normalized inherited options stay isolated when the JSON cache key is used
   assert.equal(minimatch(file, pattern, { normalize: "NFC" }), false);
   assert.equal(minimatch(file, pattern, { normalize: "NFC", nocase: true }), true);
 });
+
+test("magic dot classes cannot select current or parent directories", () => {
+  for (const dot of [false, true]) {
+    assert.equal(minimatch(".", "[.]", { dot }), false);
+    assert.equal(minimatch("..", "[.][.]", { dot }), false);
+    assert.equal(minimatch(".", ".", { dot }), true);
+    assert.equal(minimatch("..", "..", { dot }), true);
+    assert.equal(minimatch(".config", "[.]config", { dot }), dot);
+  }
+});
+
+test("optimized star alternatives retain explicitly selected hidden resources", () => {
+  const pattern = "{*,@(.env|.npmrc)}";
+  for (const optimizationLevel of [1, 2]) {
+    for (const file of ["index.ts", ".env", ".npmrc"]) {
+      assert.equal(minimatch(file, pattern, { optimizationLevel }), true);
+    }
+    assert.equal(minimatch(".secret", pattern, { optimizationLevel }), false);
+  }
+});
